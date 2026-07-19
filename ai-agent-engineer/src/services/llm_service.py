@@ -2,10 +2,9 @@ import os
 from openai import OpenAI
 from src.config.settings import settings
 from src.prompts import sql_prompts
-import logging
+from src.utils.logger import log
+from src.models.response_models import ToolResponse, ToolArgument
 
-
-logging.basicConfig(level=logging.INFO)
 
 class LLMService:
 
@@ -16,7 +15,7 @@ class LLMService:
         )
 
     def generate_sql(self,question:str) -> str:
-        logging.info(f'Generating sql for: {question}')
+        log(f'Generating sql for: {question}')
 
         prompt = sql_prompts.build_text_to_sql_prompt(
             question=question,
@@ -36,8 +35,16 @@ class LLMService:
             )
             
             generated_sql = response.choices[0].message.content.strip()
-            logging.info(f'generated sql is: {generated_sql}')
+            log(f'generated sql is: {generated_sql}')
         except Exception as ex:
-            logging.exception(f'Unable to generate sql: {ex}')
+            log(f'Unable to generate sql: {ex}')
             generated_sql = 'Unable to generate sql'
         return generated_sql
+
+    def get_tool_call(self,question:str)->ToolResponse:
+        return ToolResponse(
+            tool="execute_sql",
+            argument=ToolArgument(
+                sql="select * from customers;"
+            )
+        )

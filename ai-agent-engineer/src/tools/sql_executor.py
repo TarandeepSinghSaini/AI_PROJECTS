@@ -5,5 +5,6 @@ def execute_sql(sql:str)->str:
     """
 
     log(f"Executing: {sql}")
+    log("Tool execution completed")
 
     return "42 rows returned"
